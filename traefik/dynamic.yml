@@ -1,0 +1,35 @@
+http:
+  routers:
+    frontend-router:
+      rule: "PathPrefix(`/`)"
+      service: frontend-service
+      entryPoints:
+        - web
+    
+    flask-router:
+      rule: "PathPrefix(`/api/flask`)"
+      service: flask-service
+      entryPoints:
+        - web
+
+    fastapi-router:
+      rule: "PathPrefix(`/api/fastapi`)"
+      service: fastapi-service
+      entryPoints:
+        - web
+
+  services:
+    frontend-service:
+      loadBalancer:
+        servers:
+          - url: "http://frontend:80"
+
+    flask-service:
+      loadBalancer:
+        servers:
+          - url: "http://flask-app:5000"
+
+    fastapi-service:
+      loadBalancer:
+        servers:
+          - url: "http://fastapi-app:8000"

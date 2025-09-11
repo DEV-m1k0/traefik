@@ -1,0 +1,76 @@
+services:
+  traefik:
+    image: traefik:v2.10
+    container_name: traefik
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml
+    networks:
+      - traefik-net
+
+  db:
+    image: postgres:16-alpine
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: traefik
+      POSTGRES_PORT: 5432
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - traefik-net
+
+  flask-app:
+    image: flask-app:latest
+    build:
+      context: ./backend/flask
+      dockerfile: Dockerfile
+    container_name: flask-app
+    labels:
+      - traefik.enable=true
+    networks:
+      - traefik-net
+    depends_on:
+      - db
+
+  fastapi-app:
+    image: fastapi-app:latest
+    build: 
+      context: ./backend/fastapi/
+      dockerfile: Dockerfile
+    container_name: fastapi-app
+    labels:
+      - traefik.enable=true
+    networks:
+      - traefik-net
+    depends_on:
+      - db
+
+  frontend:
+      image: frontend:latest
+      build:
+        context: ./frontend
+        dockerfile: Dockerfile
+      container_name: frontend
+      labels:
+        - "traefik.enable=true"
+      networks:
+        - traefik-net
+      depends_on:
+        - db
+        - flask-app
+        - fastapi-app
+
+volumes:
+  postgres-data:
+
+networks:
+  traefik-net:
+    driver: bridge
