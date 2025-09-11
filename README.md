@@ -56,8 +56,8 @@ traefik-project/
 1. Клонируйте репозиторий и перейдите в директорию проекта:
 
 ```bash
-git clone <repository-url>
-cd traefik-project
+git clone https://github.com/DEV-m1k0/traefik
+cd traefik
 ```
 
 2. Соберите и запустите все сервисы:
